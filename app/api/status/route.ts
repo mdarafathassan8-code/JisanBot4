@@ -1,0 +1,2 @@
+import { NextResponse } from 'next/server'; import { db, initDb } from '@/lib/db';
+export async function GET(req:Request){await initDb();const id=new URL(req.url).searchParams.get('traderId')||'';if(!/^\d{8}$/.test(id))return NextResponse.json({error:'Invalid Trader ID'},{status:400});const r=await db.execute({sql:'SELECT * FROM requests WHERE trader_id=? LIMIT 1',args:[id]});if(!r.rows.length)return NextResponse.json({status:'not_found'});const x=r.rows[0] as any;return NextResponse.json({status:x.status,reason:x.reject_reason,expiresAt:x.expires_at,fileUrl:x.file_url});}
